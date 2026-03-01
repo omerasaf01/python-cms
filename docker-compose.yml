@@ -43,6 +43,30 @@ services:
       - app-network
     restart: unless-stopped
 
+  user-service:
+    build:
+      context: services/users/app/
+      dockerfile: Dockerfile
+    container_name: user-service
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8001
+      - HOST=0.0.0.0
+      - ENVIRONMENT=production
+      - CONNECTION_STRING=postgresql+asyncpg://postgres:password@postgres-blog-db:5432/user_db
+      - AMQP_URL=amqp://guest:guest@rabbitmq:5672/
+      - SECRET_KEY=67b79f320095f8a269b0f06ae609145f7c94dc3a68b066c79c6f095936ed3869
+      - ACCESS_TOKEN_EXPIRE_MINUTES=30
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - app-network
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     container_name: postgres-blog-db
